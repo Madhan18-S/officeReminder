@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Office Reminder</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reminder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4f7bff">
+<meta name="claude:search" content="Office task manager and reminder app in a Liquid Glass design. Record tasks from a manager, set due dates and reminders with snooze, track status and priority, and see daily progress on a home dashboard. Dark and light themes. Tasks are saved in this browser.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--a1:#4f7bff;--a2:#9b6bff;--base1:#eef3ff;--base2:#f6efff;--text:#111a3d;--muted:#55628c;--ga:rgba(255,255,255,.8);--gb:rgba(255,255,255,.4);--edge:rgba(255,255,255,.95);--line:rgba(20,30,70,.1);--sh:rgba(70,90,160,.22);--track:rgba(20,30,70,.1);--orb:.45;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--a1:#6f95ff;--a2:#b58bff;--base1:#060b2a;--base2:#1b0f4d;--text:#f3f6ff;--muted:#c6cfee;--ga:rgba(255,255,255,.17);--gb:rgba(255,255,255,.05);--edge:rgba(255,255,255,.26);--line:rgba(255,255,255,.12);--sh:rgba(2,6,30,.6);--track:rgba(255,255,255,.14);--orb:.6;color-scheme:dark}}
+:root[data-theme="dark"]{--a1:#6f95ff;--a2:#b58bff;--base1:#060b2a;--base2:#1b0f4d;--text:#f3f6ff;--muted:#c6cfee;--ga:rgba(255,255,255,.17);--gb:rgba(255,255,255,.05);--edge:rgba(255,255,255,.26);--line:rgba(255,255,255,.12);--sh:rgba(2,6,30,.6);--track:rgba(255,255,255,.14);--orb:.6;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--text);background:linear-gradient(165deg,var(--base1),var(--base2));font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+@media(min-width:761px){body{padding-left:236px}.fab{right:28px;bottom:28px}}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:var(--orb);pointer-events:none;z-index:0;animation:drift 26s ease-in-out infinite alternate}
+.o1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:var(--a1)}
+.o2{width:40vmax;height:40vmax;right:-12vmax;top:18vh;background:var(--a2);animation-delay:-8s}
+.o3{width:34vmax;height:34vmax;left:30vw;bottom:-18vmax;background:#38e1ff;animation-delay:-14s}
+@keyframes drift{to{transform:translate(6vw,4vh) scale(1.08)}}
+@keyframes rise{from{transform:translateY(20px) scale(.98);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.glass{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;background:linear-gradient(145deg,var(--ga),var(--gb));-webkit-backdrop-filter:blur(25px) saturate(180%);backdrop-filter:blur(25px) saturate(180%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 24px -14px rgba(255,255,255,.2),0 26px 50px -20px var(--sh);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(120% 60% at 15% 0%,rgba(255,255,255,.3),transparent 55%);pointer-events:none}
+.glass::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.26) 50%,transparent 62%);transform:translateX(-100%);transition:transform 1.1s ease;pointer-events:none}
+.glass.hov:hover{transform:translateY(-3px)}
+.glass.hov:hover::after{transform:translateX(100%)}
+.press:active{transform:scale(.97)}
+
+.pill-btn{font:inherit;font-weight:600;color:var(--text);cursor:pointer;border:1px solid var(--edge);border-radius:999px;padding:9px 16px;background:linear-gradient(145deg,var(--ga),var(--gb));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .3s}
+.pill-btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 4px rgba(255,255,255,.07)}
+.pill-btn:active{transform:scale(.94)}
+.pill-btn.pri{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff;box-shadow:0 12px 26px -10px var(--a1),inset 0 1px 0 rgba(255,255,255,.5)}
+.pill-btn.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+.pill-btn.sm{padding:6px 12px;font-size:13px}
+.pill-btn.bad{color:#ff7d95}
+.round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative;padding:0;cursor:pointer;color:var(--text);font:inherit;border:1px solid var(--edge);background:linear-gradient(145deg,var(--ga),var(--gb));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -12px var(--sh);transition:transform .2s}
+.round:active{transform:scale(.92)}
+.round svg{width:20px;height:20px}
+.av{font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent}
+.av svg{width:22px;height:22px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:linear-gradient(135deg,#ff5d7a,#ff9a5a);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 14px #ff5d7a}
+.gin{font:inherit;color:var(--text);width:100%;box-sizing:border-box;background:rgba(255,255,255,.1);border:1px solid var(--edge);border-radius:16px;padding:11px 14px;outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.12)}
+.gin:focus{box-shadow:0 0 0 3px rgba(111,149,255,.5)}
+.gin option{color:#111}
+
+.dock{position:fixed;z-index:10;display:flex;flex-direction:column;gap:6px;padding:14px 10px;left:14px;top:14px;bottom:14px;width:200px;border-radius:30px;box-sizing:border-box}
+.dock .brand{font-weight:700;font-size:17px;padding:6px 12px 14px}
+.dock button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;cursor:pointer;color:var(--muted);font-weight:500;transition:background .3s,color .3s,transform .2s}
+.dock button:hover{background:var(--gb);color:var(--text)}
+.dock button:active{transform:scale(.96)}
+.dock button.on{color:var(--text);background:linear-gradient(145deg,var(--ga),var(--gb));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px -8px var(--a1)}
+.ic{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--gb);border:1px solid var(--edge);transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .3s,box-shadow .3s}
+.ic svg{width:18px;height:18px}
+.dock button.on .ic{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 0 18px -2px var(--a1);transform:scale(1.08)}
+@media(max-width:760px){
+.dock{left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;flex-direction:row;justify-content:space-around;padding:8px;border-radius:30px}
+.dock .brand{display:none}
+.dock button{flex:1;flex-direction:column;gap:3px;font-size:12px;padding:6px 4px;text-align:center}
+.dock .ic{width:40px;height:30px;border-radius:14px}
+.shell{padding:18px 16px 140px}
+.fab{right:18px;bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+}
+
+.shell{max-width:1040px;margin:0 auto;padding:28px 28px 60px;box-sizing:border-box;position:relative;z-index:1}
+.hd{display:flex;align-items:center;gap:14px;margin:4px 0 22px}
+.hd .who{flex:1;min-width:0}
+.hd h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.when{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.quick{display:flex;gap:10px;align-items:center;padding:8px 8px 8px 18px;margin-bottom:16px}
+.quick input{flex:1;min-width:0;background:none;border:0;outline:none;font:inherit;color:var(--text)}
+.quick input::placeholder{color:var(--muted)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-bottom:16px}
+.prod{display:flex;align-items:center;gap:22px;padding:26px}
+.ringbox{position:relative;width:150px;height:150px;flex:none}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .tr{fill:none;stroke:var(--track);stroke-width:12}
+.ring .bar{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;stroke-dasharray:364.4;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 8px var(--a1))}
+.ringc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringc b{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.ringc span{color:var(--muted);font-size:12px}
+.pst{display:grid;gap:14px;flex:1}
+.pst div{display:flex;flex-direction:column}
+.pst b{font-size:24px;font-weight:700}
+.pst span{color:var(--muted);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tile{padding:16px 14px;cursor:pointer}
+.tile b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.tile span{color:var(--muted);font-size:12px;position:relative}
+.tile i{position:absolute;z-index:-1;width:70px;height:70px;border-radius:50%;background:var(--c);filter:blur(22px);opacity:.5;right:-22px;top:-22px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cp{padding:20px}
+.ct{margin:0;font-size:16px;font-weight:650}
+.chartbox{height:200px;margin-top:12px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.grow b{font-weight:600;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:13px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 12px}
+.sec h2{margin:0;font-size:18px;font-weight:650}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tgrid .empty{grid-column:1/-1}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.tc{padding:18px;display:flex;flex-direction:column;gap:12px}
+.tc.done{opacity:.6}
+.tc.done .tt b{text-decoration:line-through}
+.row1{display:flex;gap:12px;align-items:flex-start}
+.tt{flex:1;min-width:0}
+.tt b{font-size:16px;font-weight:650;display:block;overflow-wrap:anywhere}
+.tt p{margin:4px 0 0;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.tog{position:relative;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:rgba(255,255,255,.55);cursor:pointer;padding:0;margin-top:1px;transition:background .35s,box-shadow .35s,transform .2s}
+.tog:active{transform:scale(.86)}
+.tog.on{background:linear-gradient(135deg,#34d399,#22c55e);border-color:transparent;box-shadow:0 0 16px -2px #22c55e}
+.tog.on::after{content:"";position:absolute;left:9px;top:7px;width:7px;height:4px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg)}
+.glow{flex:none;width:10px;height:10px;border-radius:50%;margin-top:9px;background:var(--c,#6f95ff);box-shadow:0 0 12px 2px var(--c,#6f95ff)}
+.li .glow,.cr .glow{margin:0}
+.p-Urgent{--c:#ff4d6d}.p-High{--c:#ff9f43}.p-Medium{--c:#6f95ff}.p-Low{--c:#94a3b8}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:12px;color:var(--muted);padding:4px 9px;border-radius:999px;background:var(--gb);border:1px solid var(--line)}
+.meta .pr{color:var(--c);border-color:var(--c);font-weight:600}
+.meta .late{color:#ff7d95;border-color:rgba(255,93,122,.5)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips .pill-btn{flex:none}
+.tbar{display:flex;gap:10px;margin:0 0 12px}
+.tbar .gin:first-child{flex:1}
+.tbar select.gin{width:auto}
+.cr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.cr:first-of-type{border-top:0}
+.tm{width:72px;flex:none;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.dn{text-decoration:line-through;opacity:.55}
+.day h3{margin:0 0 4px;font-size:16px;font-weight:650}
+.set{margin-bottom:14px;padding:20px}
+.set h3{margin:0;font-size:16px}
+.set .muted{margin-top:4px}
+.set .gin{margin-top:12px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--gb);border:1px solid var(--line);margin-top:12px}
+.seg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;color:var(--muted);font-weight:600;transition:background .3s,color .3s}
+.seg button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+
+.fab{position:fixed;z-index:20;width:62px;height:62px;border-radius:50%;padding:0;font-size:34px;line-height:1;display:grid;place-items:center}
+.ov{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(4,8,24,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ov.open{display:flex;animation:fade .3s}
+.sheet{width:min(620px,100%);max-height:92vh;overflow:auto;padding:24px;box-sizing:border-box;border-radius:32px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sh h2{margin:0;font-size:20px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fm label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.fm .full{grid-column:1/-1}
+.fa{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.err{color:#ff7d95;font-size:13px;min-height:18px;margin-top:8px}
+#alerts{position:fixed;top:16px;right:16px;z-index:50;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 32px))}
+.alert{--c:#6f95ff;padding:14px 16px;border-radius:22px;box-shadow:inset 3px 0 0 var(--c),inset 0 1px 0 rgba(255,255,255,.5),0 24px 48px -16px var(--sh);animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.alert.late{--c:#ff5d7a}
+.alert.ok{--c:#34d399}
+.alert b{display:block}
+.alert .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:900px){.top{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.g2{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.prod{flex-direction:column;text-align:center}.hd h1{font-size:24px}.ov{align-items:flex-end;padding:0}.sheet{border-radius:32px 32px 0 0;max-height:90vh}.fm{grid-template-columns:1fr}}
+html{min-height:100%}
+body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.gin{font-size:16px}
+@media(max-width:760px){
+.shell{padding-top:calc(18px + env(safe-area-inset-top,0px))}
+#alerts{top:calc(12px + env(safe-area-inset-top,0px))}
+.sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+}
+.obanner{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px 18px;margin-bottom:12px;border:0;border-left:4px solid #ff5d7a;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.obanner b{font-weight:650}
+.obanner span{color:var(--a1);font-weight:600;white-space:nowrap}
+.nt{margin:4px 0 0;font-size:13px;color:var(--muted);font-style:italic;overflow-wrap:anywhere}
+.tog::before{content:"";position:absolute;inset:-12px}
+.acts .pill-btn{min-height:44px;padding:10px 16px}
+.chips .pill-btn{min-height:44px}
+.more{margin-top:4px}
+.more summary{cursor:pointer;font-weight:600;color:var(--a1);padding:8px 0;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.fa{position:sticky;bottom:-24px;margin:12px -24px -24px;padding:14px 24px 24px;background:var(--ga);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:2}
+@media(max-width:760px){
+#view::after{content:"";display:block;height:calc(120px + env(safe-area-inset-bottom,0px))}
+.chips{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs></svg>
+<nav class="dock glass" id="dock" aria-label="Main"><div class="brand">Office Tasks</div></nav>
+<main class="shell">
+<header class="hd"><div class="who"><h1 id="greet"></h1><div class="when" id="when"></div></div><button class="round" id="bell" aria-label="Reminders and alerts"></button><button type="button" class="round av" id="av" aria-label="Open settings"></button></header>
+<div class="tbar" id="tbar" hidden><input class="gin" id="search" aria-label="Search tasks" placeholder="Search tasks" autocomplete="off"><select class="gin" id="sort"><option value="due">Sort by deadline</option><option value="prio">Sort by priority</option></select></div>
+<section id="view"></section>
+</main>
+<button class="pill-btn pri fab" id="fab" aria-label="New task">+</button>
+<div id="alerts"></div>
+<div class="ov" id="ov">
+<form class="glass sheet" id="form" novalidate>
+<div class="sh"><h2 id="fT">New task</h2><button type="button" class="round" data-close aria-label="Close">✕</button></div>
+<div class="fm">
+<label class="full">Title<input class="gin" name="title" maxlength="120" autocomplete="off"></label>
+<label>Priority<select class="gin" name="prio"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select></label>
+<label>Due date<input class="gin" type="date" name="due"></label>
+<label>Due time<input class="gin" type="time" name="dueTime"></label>
+<label class="full">Reminder<input class="gin" type="datetime-local" name="remind"></label>
+<details class="full more" id="more"><summary>More details</summary><div class="fm">
+<label class="full">Description<textarea class="gin" name="desc" rows="2"></textarea></label>
+<label>Assigned by<select class="gin" name="by"><option>Manager</option><option>Team Lead</option><option>Self</option></select></label>
+<label>Category<input class="gin" name="cat" placeholder="General"></label>
+<label>Status<select class="gin" name="status"><option>Not Started</option><option>In Progress</option><option>On Hold</option><option>Completed</option></select></label>
+<label>Date assigned<input class="gin" type="date" name="assigned"></label>
+<label>Start date<input class="gin" type="date" name="start"></label>
+<label class="full">Notes<textarea class="gin" name="notes" rows="2"></textarea></label>
+</div></details>
+</div>
+<div class="err" id="fErr"></div>
+<div class="fa"><button type="button" class="pill-btn" data-close>Cancel</button><button class="pill-btn pri">Save task</button></div>
+</form>
+</div>
+<script src="/config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const KEY='officeTasks.v1',TK='officeTheme',NK='officeName',DAY=864e5,MIN=6e4,RING=364.4;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const plusDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const dueAt=t=>new Date(`${t.due}T${t.dueTime||'17:00'}`).getTime();
+const fmtMs=ms=>new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const fmtT=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const fmtDay=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const RANK={Urgent:0,High:1,Medium:2,Low:3};
+const ICON=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={home:ICON('<path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>'),tasks:ICON('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/>'),cal:ICON('<rect x="3" y="4.5" width="18" height="16" rx="5"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>'),rem:ICON('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'),set:ICON('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M5.3 18.7l2-2M16.7 7.3l2-2"/>'),person:ICON('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')};
+const TITLES={tasks:'Tasks',cal:'Calendar',rem:'Reminders',set:'Settings'};
+const NAV=[['home','Home'],['tasks','Tasks'],['cal','Calendar'],['rem','Reminders'],['set','Settings']];
+const CHIPS=[['all','All'],['today','Today'],['tomorrow','Tomorrow'],['upcoming','Upcoming'],['pending','Pending'],['progress','In progress'],['completed','Completed'],['overdue','Overdue'],['important','Important'],['dont','Don’t forget']];
+const isDone=t=>t.status==='Completed';
+const isOver=t=>!isDone(t)&&dueAt(t)<Date.now();
+const remAt=t=>t.snooze??new Date(t.remind).getTime();
+const SECT={all:()=>true,today:t=>t.due===today(),tomorrow:t=>t.due===plusDays(today(),1),upcoming:t=>!isDone(t)&&t.due>plusDays(today(),1),pending:t=>['Not Started','On Hold'].includes(t.status),progress:t=>t.status==='In Progress',completed:isDone,overdue:isOver,important:t=>['High','Urgent'].includes(t.prio)&&!isDone(t),dont:t=>!isDone(t)&&(t.prio==='Urgent'||isOver(t)||t.due===today()||t.status==='On Hold'||t.by==='Manager'||Date.now()-t.updated>3*DAY)};
+const mk=o=>({id:uid(),title:'',desc:'',by:'Self',cat:'General',assigned:today(),start:today(),due:today(),dueTime:'17:00',prio:'Medium',status:'Not Started',remind:'',notes:'',created:Date.now(),updated:Date.now(),completedAt:null,snooze:null,alertDay:'',...o});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tasks));queueSync()}catch{toast('Couldn’t save. Browser storage is unavailable.','late')}};
+const find=id=>tasks.find(t=>t.id===id);
+let tasks=[],view='home',sect='all',armed=null,editing=null,chart=null;
+
+function sample(){const t=today(),ago=Date.now()-2*DAY;return[
+mk({title:'Prepare CRM demo video',desc:'Record a 3-minute walkthrough of the pipeline.',by:'Manager',cat:'Demo',prio:'Urgent',status:'In Progress',due:t,dueTime:'16:00',remind:`${t}T15:30`}),
+mk({title:'Send client follow-up email',by:'Self',cat:'Client',prio:'High',due:plusDays(t,1),dueTime:'11:00'}),
+mk({title:'Update project documentation',by:'Team Lead',cat:'Docs',prio:'Medium',due:plusDays(t,-1),dueTime:'18:00'}),
+mk({title:'Team meeting notes',by:'Manager',cat:'Meetings',prio:'Low',status:'Completed',completedAt:ago,due:plusDays(t,-2),dueTime:'12:00'})]}
+
+function listFor(){
+  const q=$('#search').value.trim().toLowerCase();
+  const arr=tasks.filter(SECT[sect]).filter(t=>!q||(t.title+' '+t.desc+' '+t.cat+' '+t.by+' '+(t.notes||'')).toLowerCase().includes(q));
+  arr.sort($('#sort').value==='prio'?(a,b)=>RANK[a.prio]-RANK[b.prio]||dueAt(a)-dueAt(b):(a,b)=>dueAt(a)-dueAt(b));
+  return arr;
+}
+const card=t=>{const late=isOver(t);return`<article class="glass hov tc p-${t.prio}${isDone(t)?' done':''}"><div class="row1"><button class="tog${isDone(t)?' on':''}" data-tog="${t.id}" aria-label="Mark complete" aria-pressed="${isDone(t)}"></button><div class="tt"><b>${esc(t.title)}</b>${t.desc?`<p>${esc(t.desc)}</p>`:''}${t.notes?`<p class="nt">Note: ${esc(t.notes.split('\n')[0].slice(0,140))}</p>`:''}</div><i class="glow"></i></div><div class="meta"><span class="pr">${t.prio}</span><span${late?' class="late"':''}>Due ${fmtMs(dueAt(t))}</span>${t.remind?`<span>Reminder ${fmtMs(new Date(t.remind).getTime())}</span>`:''}<span>From ${esc(t.by)}</span><span>${t.status}</span></div><div class="acts"><button class="pill-btn sm" data-edit="${t.id}">Edit</button><button class="pill-btn sm" data-shift="${t.id}">+1 day</button><button class="pill-btn sm${armed===t.id?' bad':''}" data-del="${t.id}">${armed===t.id?'Tap to confirm':'Delete'}</button></div></article>`};
+const rcard=t=>{const at=remAt(t);return`<article class="glass tc p-${t.prio}"><div class="row1"><i class="glow"></i><div class="tt"><b>${esc(t.title)}</b><p>${at<=Date.now()?'Due now':'Reminds '+fmtMs(at)} · due ${fmtMs(dueAt(t))}</p></div></div><div class="acts">${[5,15,30,60].map(m=>`<button class="pill-btn sm" data-snz="${t.id}" data-m="${m}">${m<60?m+' min':'1 hr'}</button>`).join('')}<button class="pill-btn sm pri" data-complete="${t.id}">Done</button></div></article>`};
+
+function homeHTML(){
+  const now=Date.now(),td=today();
+  const todays=tasks.filter(SECT.today),dn=todays.filter(isDone).length,left=todays.length-dn;
+  const pct=todays.length?Math.round(dn/todays.length*100):0;
+  const tiles=[['Total',tasks.length,'all','#6f95ff'],['Pending',tasks.filter(SECT.pending).length,'pending','#94a3b8'],['In progress',tasks.filter(SECT.progress).length,'progress','#38e1ff'],['Completed',tasks.filter(isDone).length,'completed','#34d399'],['Overdue',tasks.filter(isOver).length,'overdue','#ff5d7a']];
+  const upc=tasks.filter(t=>!isDone(t)&&t.remind&&new Date(t.remind).getTime()>now).sort((a,b)=>a.remind<b.remind?-1:1).slice(0,4);
+  const pri=tasks.filter(t=>!isDone(t)&&(t.due===td||isOver(t))).sort((a,b)=>RANK[a.prio]-RANK[b.prio]||dueAt(a)-dueAt(b)).slice(0,4);
+  const od=tasks.filter(isOver);return`${od.length?`<button type="button" class="glass obanner" data-sect="overdue"><b>${od.length} overdue ${od.length>1?'tasks':'task'}</b><span>View overdue</span></button>`:''}<div class="glass quick"><input id="quick" aria-label="Quick add a task" placeholder="Quick add a task" autocomplete="off"><button class="pill-btn pri" id="quickBtn">Add</button></div>
+<div class="top"><section class="glass prod"><div class="ringbox"><svg class="ring" viewBox="0 0 140 140"><circle class="tr" cx="70" cy="70" r="58"/><circle class="bar" cx="70" cy="70" r="58" style="stroke-dashoffset:${RING*(1-pct/100)}"/></svg><div class="ringc"><b>${pct}%</b><span>done today</span></div></div><div class="pst"><div><b>${dn}</b><span>Completed</span></div><div><b>${left}</b><span>Remaining</span></div></div></section>
+<div class="tiles">${tiles.map(([l,v,k,c])=>`<div class="glass tile hov press" data-sect="${k}" style="--c:${c}"><i></i><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>
+<div class="g2"><section class="glass cp"><h2 class="ct">Completed this week</h2><div class="chartbox"><canvas id="chart"></canvas></div></section>
+<section class="glass cp"><h2 class="ct">Upcoming reminders</h2>${upc.length?upc.map(t=>`<div class="li"><span class="grow"><b>${esc(t.title)}</b><span class="muted">${fmtMs(new Date(t.remind).getTime())}</span></span><i class="glow p-${t.prio}"></i></div>`).join(''):'<div class="empty">No reminders ahead. Set one on a task.</div>'}</section></div>
+<div class="sec"><h2>Today’s priorities</h2></div>
+<div class="tgrid">${pri.length?pri.map(card).join(''):'<div class="glass empty">Nothing due today. Add a task to plan your day.</div>'}</div>`;
+}
+function tasksHTML(){const arr=listFor(),q=$('#search').value.trim();return`<div class="chips">${CHIPS.map(([k,l])=>`<button class="pill-btn sm${sect===k?' on':''}" data-chip="${k}">${l}</button>`).join('')}</div><div class="tgrid">${arr.length?arr.map(card).join(''):(q?'<div class="glass empty">No tasks match “'+esc(q)+'”. Clear the search to see all tasks.</div>':'<div class="glass empty">Nothing in this view. Tap + to add a task.</div>')}</div>`}
+function calHTML(){
+  const td=today(),days=[];
+  for(let i=0;i<14;i++){const d=plusDays(td,i),arr=tasks.filter(t=>t.due===d).sort((a,b)=>dueAt(a)-dueAt(b));
+    if(arr.length)days.push(`<section class="glass cp day"><h3>${fmtDay(d)}${d===td?' · today':''}</h3>${arr.map(t=>`<div class="cr p-${t.prio}"><span class="tm">${fmtT(dueAt(t))}</span><i class="glow"></i><span class="grow${isDone(t)?' dn':''}">${esc(t.title)}</span><span class="muted">${t.status}</span></div>`).join('')}</section>`)}
+  return days.join('')||'<div class="glass empty">Nothing due in the next two weeks.</div>';
+}
+function remHTML(){
+  const now=Date.now(),rs=tasks.filter(t=>!isDone(t)&&t.remind).sort((a,b)=>remAt(a)-remAt(b));
+  const due=rs.filter(t=>remAt(t)<=now),later=rs.filter(t=>remAt(t)>now);
+  const sec=(h,arr,e)=>`<div class="sec"><h2>${h}</h2></div><div class="tgrid">${arr.length?arr.map(rcard).join(''):`<div class="glass empty">${e}</div>`}</div>`;
+  return sec('Due now',due,'No reminders due right now.')+sec('Scheduled',later,'No reminders scheduled. Set one on a task.');
+}
+function setHTML(){
+  const m=localStorage.getItem(TK)||'system',n=localStorage.getItem(NK)||'',p='Notification' in window?Notification.permission:'unsupported';
+  const seg=[['system','System'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button class="${m===k?'on':''}" data-theme-set="${k}">${l}</button>`).join('');
+  const pm=p==='granted'?'Allowed. Reminders also show on your device.':p==='denied'?'Notifications are blocked. To turn them on: on iPhone, open Settings > Notifications > Reminder and allow notifications; on a computer, use the lock icon in the address bar. Reminders still appear in the app.':p==='unsupported'?'Not supported in this browser.':'Allow notifications to get reminders outside this tab.';
+  return`<section class="glass set"><h3>Profile</h3><div class="muted">Used in your greeting.</div><input class="gin" id="name" aria-label="Your name" placeholder="Your name" value="${esc(n)}" autocomplete="off"></section>
+<section class="glass set"><h3>Appearance</h3><div class="muted">Match your device, or pick a theme.</div><div class="seg">${seg}</div></section>
+<section class="glass set"><h3>Notifications</h3><div class="muted">${pm}</div>${p!=='unsupported'&&p!=='denied'?'<button class="pill-btn pri" id="permOn" style="margin-top:12px">Turn on reminders</button>':''}</section>${installHTML()}
+<section class="glass set"><h3>Data</h3><div class="muted">${tasks.length} tasks saved in this browser.</div><button class="pill-btn sm${armed==='reset'?' bad':''}" id="resetBtn" style="margin-top:12px">${armed==='reset'?'Tap again to replace all tasks':'Replace with sample tasks'}</button></section>`;
+}
+
+function drawChart(){
+  const cv=$('#chart');if(!cv||!window.Chart)return;
+  const labels=[],data=[];
+  for(let i=6;i>=0;i--){const d=plusDays(today(),-i);labels.push(new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short'}));data.push(tasks.filter(t=>t.completedAt&&ymd(new Date(t.completedAt))===d).length)}
+  Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+  if(chart)chart.destroy();
+  chart=new Chart(cv,{type:'bar',data:{labels,datasets:[{data,backgroundColor:'#6f95ff',borderRadius:8,maxBarThickness:28}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid:{color:'rgba(128,140,180,.18)'}}}}});
+}
+function render(){
+  const n=(localStorage.getItem(NK)||'').trim(),h=new Date().getHours();
+  $('#greet').textContent=view==='home'?(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(n?', '+n:''):TITLES[view];
+  const ini=n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase(),av=$('#av');
+  if(ini)av.textContent=ini;else av.innerHTML=I.person;
+  const bn=tasks.filter(t=>!isDone(t)&&(isOver(t)||(t.remind&&remAt(t)<=Date.now()))).length;
+  $('#bcount').hidden=!bn;$('#bcount').textContent=bn;
+  $$('.dock button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  $('#tbar').hidden=view!=='tasks';
+  $('#view').innerHTML={home:homeHTML,tasks:tasksHTML,cal:calHTML,rem:remHTML,set:setHTML}[view]();
+  if(view==='home')drawChart();
+}
+function setStatus(id,s,quiet){const t=find(id);if(!t)return;const prev={status:t.status,completedAt:t.completedAt};t.status=s;t.completedAt=s==='Completed'?(t.completedAt||Date.now()):null;t.updated=Date.now();save();render();if(s==='Completed'&&!quiet)offerUndo('Marked complete.',()=>{Object.assign(t,prev);save();render()})}
+function note(ti,bo,o={}){
+  const el=document.createElement('div');
+  el.className='glass alert'+(o.late?' late':'')+(o.ok?' ok':'');
+  el.innerHTML=`<b>${esc(ti)}</b>${bo?`<div class="muted">${esc(bo)}</div>`:''}<div class="row">${o.id?[5,15,30,60].map(m=>`<button class="pill-btn sm" data-snz="${o.id}" data-m="${m}">${m<60?m+' min':'1 hr'}</button>`).join('')+`<button class="pill-btn sm pri" data-complete="${o.id}">Done</button>`:''}${o.undo?'<button class="pill-btn sm pri" data-undo>Undo</button>':''}<button class="pill-btn sm" data-dismiss>Dismiss</button></div>`;
+  const box=$('#alerts');box.prepend(el);
+  if(o.auto)setTimeout(()=>el.remove(),o.undo?7000:4500);
+  while(box.children.length>4)box.lastElementChild.remove();
+}
+const toast=(m,k)=>note(m,'',{auto:1,ok:k==='ok',late:k==='late'});
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch{}}
+function sys(ti,bo,tag){try{if('Notification' in window&&Notification.permission==='granted')new Notification(ti,{body:bo,tag})}catch{}}
+function snooze(id,m){const t=find(id);if(!t)return;t.snooze=Date.now()+m*MIN;save();toast('Snoozed for '+(m<60?m+' minutes':'1 hour'),'ok');render()}
+function tick(){
+  const now=Date.now(),td=today();let ch=false;
+  tasks.forEach(t=>{
+    if(isDone(t))return;
+    if(t.remind&&remAt(t)<=now){
+      t.snooze=now+15*MIN;ch=true;
+      const ti='Reminder: '+t.title,bo='Due '+fmtMs(dueAt(t))+'. Repeats every 15 minutes until done.';
+      note(ti,bo,{id:t.id});sys(ti,bo,t.id);beep();
+    }
+    if(isOver(t)&&t.alertDay!==td){
+      t.alertDay=td;ch=true;
+      const ti='Overdue: '+t.title,bo='Was due '+fmtMs(dueAt(t));
+      sys(ti,bo,t.id);
+    }
+  });
+  if(ch){save();render()}
+}
+function quickAdd(){
+  const ti=($('#quick')?.value||'').trim();
+  if(!ti){toast('Type a task name first.','late');return}
+  const d=new Date();d.setHours(d.getHours()+2,0,0,0);const r=new Date(d.getTime()-30*MIN);
+  tasks.unshift(mk({title:ti,due:ymd(d),dueTime:`${pad(d.getHours())}:${pad(d.getMinutes())}`,remind:`${ymd(r)}T${pad(r.getHours())}:${pad(r.getMinutes())}`}));
+  save();toast(`Added “${ti}”. Reminder 30 minutes before it’s due.`,'ok');render();
+}
+function openForm(id){
+  editing=id||null;const f=$('#form');f.reset();
+  const t=editing?find(editing):mk({});
+  $('#fT').textContent=editing?'Edit task':'New task';
+  for(const k of ['title','desc','by','cat','assigned','start','due','dueTime','prio','status','remind','notes'])f.elements[k].value=t[k]??'';
+  $('#more').open=!!(editing&&(t.desc||t.notes||t.by!=='Self'||t.status!=='Not Started'));$('#fErr').textContent='';$('#ov').classList.add('open');f.elements.title.focus();
+}
+function closeForm(){$('#ov').classList.remove('open')}
+function theme(m){const r=document.documentElement;if(m==='system')r.removeAttribute('data-theme');else r.dataset.theme=m;localStorage.setItem(TK,m);render()}
+
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target,g=k=>f.elements[k].value.trim();
+  const title=g('title'),due=g('due'),dueTime=g('dueTime')||'17:00',start=g('start'),remind=g('remind'),status=g('status');
+  const errs=[];
+  if(!title)errs.push('Add a task title.');
+  if(!due)errs.push('Pick a due date.');
+  if(start&&due&&start>due)errs.push('Start date must be on or before the due date.');
+  if(remind&&due&&new Date(remind)>new Date(`${due}T${dueTime}`))errs.push('The reminder must come before the deadline.');
+  if(errs.length){$('#fErr').textContent=errs.join(' ');return}
+  const base=editing?find(editing):null;
+  const data={title,desc:g('desc'),by:g('by'),cat:g('cat')||'General',assigned:g('assigned')||today(),start:start||due,due,dueTime,prio:g('prio'),status,remind,notes:g('notes'),updated:Date.now(),completedAt:status==='Completed'?(base?.completedAt||Date.now()):null};
+  if(base){if(base.remind!==remind)data.snooze=null;Object.assign(base,data)}else tasks.unshift(mk(data));
+  save();closeForm();toast(base?'Task updated':'Task saved','ok');render();
+});
+document.addEventListener('click',e=>{
+  const el=s=>e.target.closest(s),ds=s=>el(s)?.dataset;let x;
+  if(x=ds('[data-v]')){view=x.v;armed=null;return render()}
+  if(x=ds('[data-chip]')){sect=x.chip;return render()}
+  if(x=ds('[data-sect]')){sect=x.sect;view='tasks';armed=null;return render()}
+  if(el('[data-close]'))return closeForm();
+  if(x=ds('[data-tog]'))return setStatus(x.tog,isDone(find(x.tog))?'Not Started':'Completed');
+  if(x=ds('[data-edit]'))return openForm(x.edit);
+  if(x=ds('[data-shift]')){const t=find(x.shift);if(t){t.due=plusDays(t.due,1);if(t.remind)t.remind=plusDays(t.remind.slice(0,10),1)+t.remind.slice(10);t.snooze=null;t.updated=Date.now();save();toast('Moved to '+fmtDay(t.due),'ok');render()}return}
+  if(x=ds('[data-del]')){const id=x.del;if(armed===id){const gone=find(id);tasks=tasks.filter(t=>t.id!==id);armed=null;save();offerUndo('Deleted “'+(gone?gone.title:'task')+'”.',()=>{if(gone)tasks.unshift(gone);save();render()})}else{armed=id;toast('Tap Delete again to remove this task.');setTimeout(()=>{if(armed===id){armed=null;render()}},3000)}return render()}
+  if(x=ds('[data-snz]')){el('.alert')?.remove();return snooze(x.snz,+x.m)}
+  if(x=ds('[data-complete]')){el('.alert')?.remove();return setStatus(x.complete,'Completed')}
+  if(el('[data-dismiss]'))return el('.alert')?.remove();
+  if(x=ds('[data-theme-set]'))return theme(x.themeSet);
+  if(el('#av')){view='set';armed=null;return render()}
+  if(el('[data-undo]')){const f=undoFn;undoFn=null;el('.alert')?.remove();if(f)f();return}
+  if(el('#quickBtn'))return quickAdd();
+  if(el('#resetBtn')){if(armed==='reset'){tasks=sample();armed=null;save();toast('Sample tasks restored','ok');return render()}armed='reset';setTimeout(()=>{if(armed==='reset'){armed=null;render()}},3000);return render()}
+  if(el('#permOn')){enablePush();return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='name'){localStorage.setItem(NK,e.target.value.trim());render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm();if(e.key==='Enter'&&e.target.id==='quick')quickAdd()});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeForm()});
+$('#fab').onclick=()=>openForm();
+$('#bell').innerHTML=I.rem+'<span class="badge" id="bcount" hidden></span>';
+$('#bell').onclick=()=>{view='rem';armed=null;render()};
+$('#search').oninput=render;
+$('#sort').onchange=render;
+$('#dock').insertAdjacentHTML('beforeend',NAV.map(([k,l])=>`<button data-v="${k}"><span class="ic">${I[k]}</span>${l}</button>`).join(''));
+
+const CFG=window.APP_CONFIG||{apiBase:''};
+const API=(CFG.apiBase||'').replace(/\/$/,'');
+const TOKK='reminderDeviceToken';
+const isLocal=s=>/localhost|127\.0\.0\.1/.test(s);
+const apiOn=!(isLocal(API)&&!isLocal(location.hostname)); // the hosted app never calls localhost
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installHTML(){
+  if(isStandalone())return'<section class="glass set"><h3>Installed</h3><div class="muted">Running as a home screen app.</div></section>';
+  return`<section class="glass set"><h3>Install</h3><div class="muted">${isIOS()?'In Safari, tap Share, then Add to Home Screen. Open Reminder from its icon, then turn on reminders.':'Use your browser menu to install this app.'}</div></section>`;
+}
+function b64ToBytes(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function api(path,opt={}){
+  const h={'Content-Type':'application/json'},tok=localStorage.getItem(TOKK);
+  if(tok)h.Authorization='Bearer '+tok;
+  const r=await fetch(API+path,{...opt,headers:{...h,...(opt.headers||{})}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.status===204?null:r.json();
+}
+async function ensureDevice(){if(!localStorage.getItem(TOKK)){const d=await api('/api/devices',{method:'POST'});localStorage.setItem(TOKK,d.token)}}
+async function enablePush(){
+  if(!apiOn){toast('Reminders need the hosted app, not localhost.','late');return}
+  try{
+    const perm=await Notification.requestPermission(); // called straight from the tap
+    if(perm!=='granted'){toast('Notifications were not allowed.','late');render();return}
+    await ensureDevice();
+    const reg=await navigator.serviceWorker.ready;
+    const {publicKey}=await api('/api/push/public-key');
+    const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(publicKey)}));
+    await api('/api/push/subscribe',{method:'POST',body:JSON.stringify(sub.toJSON())});
+    toast('Reminders are on','ok');
+    await syncNow();render();
+  }catch(e){toast('Could not turn on reminders ('+e.message+')','late')}
+}
+let syncT=null;
+let undoFn=null;
+function offerUndo(msg,fn){undoFn=fn;note(msg,'',{auto:1,undo:1})}
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,800)}
+async function syncNow(){
+  if(!apiOn||!localStorage.getItem(TOKK)||!navigator.onLine)return;
+  const reminders=tasks.filter(t=>!isDone(t)&&t.remind).map(t=>({id:t.id,title:t.title,fireAt:remAt(t)}));
+  try{await api('/api/reminders',{method:'PUT',body:JSON.stringify({reminders})})}catch(e){}
+}
+if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+addEventListener('online',()=>{toast('Back online. Syncing reminders.','ok');syncNow()});
+addEventListener('offline',()=>toast('Offline. Your tasks are saved on this device.'));
+const saved=localStorage.getItem(TK);if(saved&&saved!=='system')document.documentElement.dataset.theme=saved;
+try{tasks=JSON.parse(localStorage.getItem(KEY))||[]}catch{tasks=[]}
+if(localStorage.getItem(KEY)===null){tasks=sample();save()}
+const clock=()=>{$('#when').textContent=new Date().toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+clock();setInterval(clock,30000);
+render();tick();setInterval(tick,15000);
+</script>
+</body>
+</html>
